@@ -211,3 +211,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 200); // 200ms es suficiente aquí
   });
 });
+
+const contactForm = document.querySelector('.contact-form');
+
+if (contactForm) {
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = contactForm.querySelector('.submit-btn');
+    const originalText = btn.textContent;
+    
+    btn.textContent = 'Enviando...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: 'POST',
+        body: new FormData(contactForm),
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        contactForm.reset();
+        btn.textContent = '¡Mensaje enviado!';
+      } else {
+        btn.textContent = 'Error al enviar';
+      }
+    } catch (error) {
+      btn.textContent = 'Error de conexión';
+    }
+
+    // Restaura 5 segundos
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }, 5000);
+  });
+}
